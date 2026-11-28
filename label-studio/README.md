@@ -48,10 +48,15 @@ Default entry: **http://127.0.0.1:8088/autorubric/**. Generated credentials are 
 
 1. Choose a batch, case and saved answer.
 2. Read the original task, supplied information and actual interview where present.
-3. Open the rubric definitions/anchors and enter grades/statuses with reasons.
-4. Choose an item label before highlighting an exact answer/dialogue passage.
+3. Use the 22-item navigation to enter grades/statuses and reasons. The progress indicator counts items with both a judgement and a reason.
+4. Select an exact answer/interview passage, then confirm **Link selected passage** for the current item.
 5. Record prior exposure and external/AI assistance; flag unclear requirements or rules.
-6. Save a draft or submit all 22 judgements. Export one batch or all your reviews.
+6. Reasons and notes save automatically while typing. Check **Draft saved** before leaving; refresh restores the saved fields, current item and reading tab. The homepage also offers **Resume my draft**.
+7. Submit all 22 judgements, or use **Submit & next answer** to continue to the next answer not yet reviewed by you within the same batch. Export one batch or all your reviews.
+
+Answer links now open the focused clinician view at `/autorubric/review/<task_id>/`. It uses the same native Label Studio accounts, drafts, annotations and export format. The original native workspace remains available from its help section. No database migration or account reset is needed.
+
+The save status distinguishes unsaved text, saving, saved drafts and connection failures. If saving fails, text stays in the current tab, with retry and a download option. Conflicting edits in another tab are rejected rather than overwriting that saved work. Submitting a revision appends a native annotation linked to the earlier review; existing submitted scores and reasons are retained. Clinical references and essential requirements remain **awaiting confirmation**.
 
 A local integration isolates signed-in clinicians' annotations and freezes imported inputs. This pilot does not supply all Enterprise assignment/hosting features. Remote access and service while a Mac is off require separate deployment.
 
@@ -60,5 +65,7 @@ A local integration isolates signed-in clinicians' annotations and freezes impor
 Tracked files contain code, the frozen rubric, grouping and technical verification. Generated `data/`, `researcher_only/`, `.runtime/`, exports, credentials and databases are untracked. Back up `.runtime/label_studio/`, `researcher_only/` and `config/` together privately; GitHub sync is not a backup of clinician accounts or ratings.
 
 `validation/recorded-20261128/` retains the original installation's 65 API checks, 99 grouping checks and browser/restart records, with local identifiers and paths redacted. `scripts/validate.py` exercises review rules in a separate technical database. `scripts/validate_batches.py` verifies current membership, native filters, exports and input preservation.
+
+`scripts/validate_clinician_review.py` checks the focused view, exact reason restoration, reviewer isolation, CSRF, legal grades, quote offsets, save conflicts, idempotent submission and preservation of earlier review versions on a separate database. `validation/clinician-ux-20261128/` records its checks and the browser/export verification.
 
 The BN60 requests, complete provider returns, fixed answer, fresh judge evaluations, original fragment and 37 recovery checks are in `../arena/study-data/bn60-gemma-retry-20261128/`.

@@ -18,6 +18,9 @@ def home(request):
     record, _ = selection(request)
     from tasks.models import Task
     completed = own_completed(request.user, record['project_id'])
+    from .clinician import resume_task, review_url, ordered_tasks
+    saved = resume_task(request.user, record['project_id'])
+    pending = next((t for t in ordered_tasks() if t.id not in completed), None)
     case_tasks = defaultdict(set)
     for task in Task.objects.filter(project_id=record['project_id']).only('id', 'data'):
         case_tasks[task.data['case_id']].add(task.id)
@@ -26,7 +29,9 @@ def home(request):
         ids = set().union(*(case_tasks[cid] for cid in batch['case_ids']))
         batches.append({**batch, 'reviewed': len(completed & ids)})
     return render(request, 'review_workspace.html', {'batches': batches, 'library': record,
-                  'reviewed': len(completed), 'user': request.user})
+                  'reviewed': len(completed), 'user': request.user,
+                  'resume_url': review_url(saved.task) if saved else None,
+                  'continue_url': review_url(pending) if pending else None})
 
 
 @login_required
@@ -48,6 +53,8 @@ def case_library(request):
     membership = {cid: b for b in record['batches'] for cid in b['case_ids']}
     order = [cid for b in record['batches'] for cid in b['case_ids']]
     complete = own_completed(request.user, record['project_id'])
+    from .clinician import draft_task_ids, review_url
+    drafts = draft_task_ids(request.user, record['project_id'])
     cases = []
     for cid in order:
         if cid not in grouped:
@@ -57,7 +64,8 @@ def case_library(request):
         for index, task in enumerate(sorted(grouped[cid], key=lambda t: t.data['review_id']), 1):
             answers.append({'number': index, 'suffix': task.data['review_id'][-6:],
                             'reviewed': task.id in complete,
-                            'url': f'/projects/{record["project_id"]}/data?view={own_batch["view_id"]}&task={task.id}'})
+                            'draft': task.id in drafts,
+                            'url': review_url(task)})
         first = grouped[cid][0]
         cases.append({'id': cid, 'group': first.data['source_group'],
                       'task': first.data['task_prompt'], 'answers': answers,

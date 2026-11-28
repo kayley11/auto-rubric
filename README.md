@@ -96,4 +96,4 @@ See the [upstream README](README_UPSTREAM.md) for the library's original documen
 
 The [Label Studio workspace](label-studio/README.md) supports independent 22-item clinical review of 158 cases/tasks and 923 complete saved answers, grouped into batches of ten cases. It rebuilds private local review data from repository source packets; account databases, credentials and reviewer identity mappings are excluded from Git.
 
-See the [28 November sync and verification record](docs/LABEL_STUDIO_SYNC_20261128.md) and [BN60 Gemma recovery evidence](arena/study-data/bn60-gemma-retry-20261128/README.md). Clinical references and essential requirements remain **awaiting confirmation**.
+See the [28 November sync and verification record](docs/LABEL_STUDIO_SYNC_20261128.md), [clinician autosave and navigation update](docs/LABEL_STUDIO_CLINICIAN_UX_20261128.md), and [BN60 Gemma recovery evidence](arena/study-data/bn60-gemma-retry-20261128/README.md). Clinical references and essential requirements remain **awaiting confirmation**.
