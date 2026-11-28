@@ -91,3 +91,9 @@ LITELLM_LOCAL_MODEL_COST_MAP=True uv run --locked pytest -q
 Based on [delip/autorubric](https://github.com/delip/autorubric), version `v1.5.3`, revision `2bb17cdaeb075813045c34926fd47aaa19451b04`. Upstream authorship, commit history, and the [MIT license](LICENSE) are retained.
 
 See the [upstream README](README_UPSTREAM.md) for the library's original documentation and research citation, or the [deployment guide](README_DEPLOYMENT.md) for this repository's local workflow.
+
+## Clinician review workspace
+
+The [Label Studio workspace](label-studio/README.md) supports independent 22-item clinical review of 158 cases/tasks and 923 complete saved answers, grouped into batches of ten cases. It rebuilds private local review data from repository source packets; account databases, credentials and reviewer identity mappings are excluded from Git.
+
+See the [28 November sync and verification record](docs/LABEL_STUDIO_SYNC_20261128.md) and [BN60 Gemma recovery evidence](arena/study-data/bn60-gemma-retry-20261128/README.md). Clinical references and essential requirements remain **awaiting confirmation**.

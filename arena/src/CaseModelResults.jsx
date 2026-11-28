@@ -21,6 +21,7 @@ const statusNames = {
   indeterminate: "Cannot assess",
   no_complete_answer: "No complete answer",
   provider_unavailable: "Provider unavailable",
+  truncated: "Truncated response",
 };
 
 function cellText(model, score) {
@@ -39,6 +40,7 @@ function exportCase(data, format) {
         "case",
         "answer_model",
         "service",
+        "response_status",
         "saved_batch",
         "provider_transports",
         "judge",
@@ -58,6 +60,7 @@ function exportCase(data, format) {
           data.id,
           m.model_id,
           m.service || m.id,
+          m.answer_status,
           m.study_id || data.study_id,
           (m.provider_transports || []).join("; "),
           data.judge,
@@ -384,9 +387,11 @@ export function CaseModelResults({ caseId, caseInfo }) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    const directory = caseInfo?.group === "complex-bmj"
-      ? "complex-cases"
-      : "full-rubric-review";
+    const directory = caseInfo?.group === "bmj-week-20261117"
+      ? "bmj-week-results"
+      : caseInfo?.group === "complex-bmj"
+        ? "complex-cases"
+        : "full-rubric-review";
     fetch(`/${directory}/${caseId}.json`, {
       cache: "no-store",
       signal: controller.signal,
@@ -622,7 +627,7 @@ export function CaseModelResults({ caseId, caseInfo }) {
       </div>
       <p className="field-help">Awaiting confirmation = this item's applicability needs a reviewer decision. Not yet scored = no assessment is saved. No answer = no complete model answer is saved. Click a status for its reason.</p>
       <p className="field-help">† = judge output needs checking; its original score is retained. Clinical references and candidate requirements are awaiting confirmation.</p>
-      {data.models.some((m) => m.id === "qwen38-groq") && (
+      {data.models.some((m) => m.id.startsWith("qwen38-groq")) && (
         <p className="study-note">
           arc:lite and Groq Qwen use the same declared Qwen3.8-27B family. They
           are separate service configurations, not two model families.

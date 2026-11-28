@@ -1,0 +1,11 @@
+{% extends "review_base.html" %}
+{% block content %}
+<a href="/autorubric/">Review batches</a>
+<h1>{% if batch %}{{ batch.label }} · {{ batch.case_count }} cases{% else %}All cases{% endif %}</h1>
+<p>Read a case's original task, then open a saved answer for independent review. Model identities and earlier scores are withheld.</p>
+<span class="tag pending">Clinical references and essential requirements · awaiting confirmation</span>
+{% if batch %}<p>{{ batch.case_ids|join:", " }}</p><div class="actions"><a href="/autorubric/export.csv?batch={{ batch.id }}">Export this batch's CSV</a><a href="/autorubric/export.json?batch={{ batch.id }}">Export this batch's JSON</a><a href="/projects/{{ library.project_id }}/data?view={{ batch.view_id }}">Open batch in Label Studio</a></div>{% endif %}
+<form>{% if batch %}<input type="hidden" name="batch" value="{{ batch.id }}">{% endif %}<input name="q" placeholder="Case code, e.g. B03 or BN58" value="{{ query }}"><select name="group"><option value="">All source groups</option>{% for group in groups %}<option value="{{ group.id }}" {% if selected_group == group.id %}selected{% endif %}>{{ group.label }} · {{ group.count }}</option>{% endfor %}</select><button>Find cases</button><a href="/autorubric/cases/{% if batch %}?batch={{ batch.id }}{% endif %}">Clear filters</a></form>
+<p>{{ cases|length }} cases / tasks shown.</p>
+{% for case in cases %}<article class="case-card" data-case-id="{{ case.id }}"><h2>{{ case.id }} <small>{{ case.group }} · {{ case.batch.label }}</small></h2><details><summary>Read the original task</summary><p class="prompt">{{ case.task }}</p></details><p>{{ case.answers|length }} complete saved answers</p><div>{% for answer in case.answers %}<a class="response{% if answer.reviewed %} reviewed{% endif %}" href="{{ answer.url }}">Answer {{ answer.number }} · {{ answer.suffix }}{% if answer.reviewed %} · Reviewed{% endif %}</a>{% endfor %}</div></article>{% empty %}<p>No case matches this filter.</p>{% endfor %}
+{% endblock %}

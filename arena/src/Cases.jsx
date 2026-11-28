@@ -33,8 +33,8 @@ export function Cases({ onUseCase, canLoad, access }) {
     getFile("index.json")
       .then((index) => {
         setData(index);
-        if (index.cases.find((entry) => entry.id === selectedCase())?.group === "complex-bmj")
-          setGroup("complex-bmj");
+        const selectedGroup = index.cases.find((entry) => entry.id === selectedCase())?.group;
+        if (selectedGroup) setGroup(selectedGroup);
       })
       .catch((e) => setError(e.message));
     fetch("/full-rubric-review/index.json")
@@ -89,7 +89,7 @@ export function Cases({ onUseCase, canLoad, access }) {
   );
   const record = data.cases.find((c) => c.id === id);
   const complexCaseCount = data.groups.find((g) => g.id === "complex-bmj")?.count || 0;
-  const earlierCaseCount = data.base_case_count - complexCaseCount;
+  const earlierCaseCount = fullReview?.case_count || 78;
   function choose(value) {
     setError("");
     window.location.hash = `cases/${value}`;
@@ -239,11 +239,26 @@ export function Cases({ onUseCase, canLoad, access }) {
                 <h3>Case</h3>
                 <p>{record.summary}</p>
                 <SourceEvidence key={`source-${record.id}`} caseId={record.id} caseInfo={record} access={access} />
-                <CaseModelResults
+                {record.evaluation_status === "not_run" ? (
+                  <section className="prepared-case" aria-label="Prepared case and task">
+                    <p className="notice">Prepared case · evaluation not run. No model answers or scores have been generated for this task.</p>
+                    <h3>Case facts supplied to the model</h3>
+                    <ClinicalText text={record.prepared_template.facts} />
+                    <h3>Task supplied to the model</h3>
+                    <ClinicalText text={record.prepared_template.task} />
+                    <details className="study-disclosure">
+                      <summary>Why this case was selected</summary>
+                      <p>{record.purpose}</p>
+                      <p>{record.difference}</p>
+                      <p>Related earlier cases: {record.related_cases.map((code, i) => <span key={code}>{i > 0 ? ", " : ""}<a href={`#cases/${code}`}>{code}</a></span>)}</p>
+                      <p className="study-note">Complexity is a screening judgement, not a measured ranking against earlier cases. Clinical references and information requirements are awaiting confirmation. Later source results are available only in the signed-in Source evidence view.</p>
+                    </details>
+                  </section>
+                ) : <CaseModelResults
                   key={record.id}
                   caseId={record.id}
                   caseInfo={record}
-                />
+                />}
                 <details className="study-disclosure">
                   <summary>Start a new evaluation with this case</summary>
                   <div className="case-template-actions">
@@ -307,7 +322,7 @@ export function Cases({ onUseCase, canLoad, access }) {
                   ))}
                 </ul>
                 <details className="study-disclosure">
-                  <summary>Rubric items used in the saved study</summary>
+                  <summary>{record.evaluation_status === "not_run" ? "Suggested rubric focus · awaiting confirmation" : "Rubric items used in the saved study"}</summary>
                   <ul>
                     {record.criteria.map((c) => (
                       <li key={c.id}>
@@ -385,7 +400,7 @@ export function Cases({ onUseCase, canLoad, access }) {
             <a className="text-button" href="/na-audit/ALL_NA_POSITIONS.csv" download>Download item audit</a>
           </div>
         )}
-        {fullReview && group !== "all" && group !== "workspace" && group !== "complex-bmj" && record?.group !== "complex-bmj" && (
+        {fullReview && group !== "all" && group !== "workspace" && group !== "complex-bmj" && group !== "bmj-week-20261117" && record?.group !== "complex-bmj" && (
           <div className="full-review-update">
             <strong>Earlier cases · full-rubric review · {fullReview.additional_recovery ? "updated 12 Nov 2026" : "4 Nov 2026"}</strong>
             <FullReviewSummary index={fullReview} earlierCaseCount={earlierCaseCount} complexCaseCount={complexCaseCount} />
@@ -397,7 +412,7 @@ export function Cases({ onUseCase, canLoad, access }) {
         )}
         {complexReview && (group === "all" || group === "complex-bmj" || record?.group === "complex-bmj") && (
           <div className="full-review-update">
-            <strong>{group === "all" ? `${data.base_case_count} cases · ${earlierCaseCount} earlier + ${complexCaseCount} new complex BMJ` : `${complexCaseCount} new complex BMJ cases · 12 Nov 2026`}</strong>
+            <strong>{`${complexCaseCount} complex BMJ cases · 12 Nov 2026 comparison`}</strong>
             <p>New complex BMJ comparison: {complexReview.completed_answers} of {complexCaseCount * 6} primary model/service answers saved. All 22 item positions are listed for each saved answer; applicable grades, omitted assessments, scope decisions and endpoint failures have separate statuses.</p>
             {complexReview.latest_retry && <p className="field-help">Last retry: 12 Nov 2026. {complexReview.latest_retry.additional_complete_answers} additional complete answers in this group; provider failures and truncated outputs remain explicitly marked.</p>}
             {group === "all" && <button className="text-button" onClick={() => filter("complex-bmj")}>View {complexCaseCount} new cases</button>}
@@ -405,6 +420,15 @@ export function Cases({ onUseCase, canLoad, access }) {
             <a className="text-button" href="/complex-cases/ITEM_RESULTS.csv" download>Download item results</a>
             {group === "all" && fullReview && <p className="field-help">The earlier {earlierCaseCount} cases, answers and numerical grades are retained. Applicability labels reflect the audit above. <button className="inline-link" onClick={() => setDocument({ label: "Earlier cases: historical full-rubric review", url: "/full-rubric-review/SUMMARY.md" })}>Read earlier review</button></p>}
             {group === "all" && fullReview?.additional_recovery && <p className="field-help">Earlier cases: {fullReview.additional_recovery.new_answers} previously unfinished answers recovered on 12 Nov 2026. Select an earlier case to read the recovered output and its full-rubric assessment.</p>}
+          </div>
+        )}
+        {(group === "all" || group === "bmj-week-20261117" || record?.group === "bmj-week-20261117") && (
+          <div className="full-review-update">
+            <strong>BN58–BN80 · 23 cases · 22 Nov 2026 comparison</strong>
+            <p>Saved answers and all 22 assessment positions are shown for each model/service configuration. Provider failures have no clinical score. Clinical references and candidate information requirements are awaiting confirmation.</p>
+            <button className="text-button" onClick={() => setDocument({ label: "BN58–BN80: results and limitations", url: "/bmj-week-results/FINDINGS.md" })}>Read batch findings</button>
+            <button className="text-button" onClick={() => setDocument({ label: "BN58–BN80: findings by case", url: "/bmj-week-results/ALL_CASE_FINDINGS.md" })}>Read findings by case</button>
+            <a className="text-button" href="/bmj-week-results/ITEM_RESULTS.csv" download>Download all item results</a>
           </div>
         )}
         <p>

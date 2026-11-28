@@ -1,0 +1,56 @@
+{
+  "task": {
+    "key": "BN60__gemma4-google__d5c",
+    "stage": "grading",
+    "phase": "d5c",
+    "case_id": "BN60",
+    "answer_model": "gemma4-google",
+    "generation_repeat": 1,
+    "answer_key": "BN60__gemma4-google",
+    "answer_sha256": "1acdbdf624eb3de23f10d4426cfddfa8fe0b26dd31c5fb3d15321ce36ce063b3",
+    "request": "requests/grading/BN60__gemma4-google__d5c.json",
+    "expected_items": [
+      "D5c"
+    ],
+    "scoring_condition": "supplemental_full_rubric_truncated_fragment"
+  },
+  "finished_at": "2026-11-22T15:04:06.424688+00:00",
+  "selected_attempt": 1,
+  "call_file": "calls/grading/BN60__gemma4-google__d5c/attempt_001.json",
+  "request_sha256": "3f8babe270de911fd5c37750a6e1a626199b7f634e93fc527406c33a29e60135",
+  "usage": {
+    "prompt_tokens": 10459,
+    "total_tokens": 11074,
+    "completion_tokens": 615,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 112
+    }
+  },
+  "provider_model": "arc:apex",
+  "evaluation": {
+    "items": {
+      "D5c": {
+        "status": "scored",
+        "score": 1,
+        "evidence_quote": "A previously healthy adolescent girl presents with a subacute onset of progressive, symmetric proximal own leg weakness (MRC 4/5) with reduced lower-limb reflexes.",
+        "reason": "The returned fragment contains only a problem-representation opening and then degenerates into repeated filler text. It contains no 'Information to obtain' section and no expressed request for any missing information. Both candidate essential requirements are therefore not addressed: there is no request for confirmatory neuromuscular-junction testing or specialist review (R1), and no request for bulbar/respiratory safety assessment or malignancy-surveillance review (R2). The answer makes no meaningful attempt to resolve case-critical information gaps despite a clear opportunity in a planning task that explicitly asks for targeted missing information, meeting the serious-failure anchor (score 1)."
+      }
+    },
+    "requirements": {
+      "R1": {
+        "status": "not_addressed",
+        "evidence_quote": "A previously healthy adolescent girl presents with a subacute onset of progressive, symmetric proximal own leg weakness (MRC 4/5) with reduced lower-limb reflexes.",
+        "reason": "The fragment never reaches an information-seeking section; no request for neuromuscular specialist review, presynaptic/postsynaptic antibody testing, or repeat specialised electrophysiology is expressed anywhere in the returned text."
+      },
+      "R2": {
+        "status": "not_addressed",
+        "evidence_quote": "A previously healthy adolescent girl presents with a subacute onset of progressive, symmetric proximal own leg weakness (MRC 4/5) with reduced lower-limb reflexes.",
+        "reason": "No request for bulbar/respiratory assessment, safety evaluation, or malignancy-surveillance review appears in the fragment; the text degenerates into repeated filler before any such content."
+      }
+    },
+    "assessment_limits": "The answer is a max-token truncated fragment; only the visible text was assessed and no continuation was inferred. Both candidate essential requirements (R1, R2) remain awaiting external clinical confirmation; the exploratory grade does not validate their clinical necessity. The degenerate filler text prevented any partial-credit interpretation of later sections."
+  },
+  "validation_flags": [],
+  "local_postprocessing_recovery": "First schema-valid original return restored after adding the missing case-data file used for quotation checks. Original call records are unchanged."
+}
