@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-11-28T23:00:04.642442+00:00",
+  "local_checks_passed": true,
+  "clinical_reference_status": "awaiting confirmation",
+  "paid_services_created": false,
+  "production_backend": "unchanged local SQLite",
+  "steps": [
+    {
+      "step": 1,
+      "status": "completed",
+      "detail": "Private consistent snapshot, inventory, SQLite integrity/foreign-key checks and file hashes verified."
+    },
+    {
+      "step": 2,
+      "status": "local_rehearsal_passed",
+      "detail": "82 tables copied to isolated PostgreSQL; business values, IDs, relationships and password hashes verified. PostgreSQL-generated project search vector rebuilt."
+    },
+    {
+      "step": 3,
+      "status": "pending_always_on_host",
+      "detail": "Production hostname, HTTPS, access policy, clinician accounts and process supervision require an approved host."
+    },
+    {
+      "step": 4,
+      "status": "local_api_concurrency_passed_remote_validation_pending",
+      "detail": "Ten synthetic reviewer streams, 30 draft writes, ten submissions, idempotent retries, separate exports, exact quote projection and same-user stale-write conflict tested. Ten human browsers and remote access while Mac is off remain untested."
+    },
+    {
+      "step": 5,
+      "status": "not_cut_over",
+      "detail": "Live SQLite platform remains unchanged. Final migration and single-writer cutover await the target host."
+    }
+  ],
+  "evidence": [
+    "BACKUP_VERIFICATION.json",
+    "POSTGRES_COPY_VERIFICATION.json",
+    "TEN_REVIEWER_POSTGRES_API.json",
+    "POSTGRES_RESTART_AND_DUMP.json",
+    "POSTGRES_BACKUP_RESTORE.json",
+    "LIVE_PRESERVATION.json"
+  ],
+  "live_preservation": {
+    "passed": true,
+    "all_live_database_table_values_unchanged": true,
+    "changed_tables": [],
+    "source_files_checked": 983,
+    "changed_source_files": [],
+    "live_counts": {
+      "accounts": 2,
+      "submitted_annotations": 0,
+      "drafts": 0
+    },
+    "clinical_reference_status": "awaiting confirmation"
+  },
+  "backup_restore_tables_checked": 82,
+  "local_postgres_rehearsal_container": "stopped after verification; private volume and backup retained",
+  "hosting_requirement": "An always-on reachable environment with persistent storage. A VM or CREATE Cloud is an option, not a PostgreSQL requirement.",
+  "shared_record": {
+    "local_record_preserved": true,
+    "omitted_private_fields": []
+  }
+}

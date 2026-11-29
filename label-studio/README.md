@@ -69,3 +69,9 @@ Tracked files contain code, the frozen rubric, grouping and technical verificati
 `scripts/validate_clinician_review.py` checks the focused view, exact reason restoration, reviewer isolation, CSRF, legal grades, quote offsets, save conflicts, idempotent submission and preservation of earlier review versions on a separate database. `validation/clinician-ux-20261128/` records its checks and the browser/export verification.
 
 The BN60 requests, complete provider returns, fixed answer, fresh judge evaluations, original fragment and 37 recovery checks are in `../arena/study-data/bn60-gemma-retry-20261128/`.
+
+## Local PostgreSQL migration rehearsal
+
+The 28 November rehearsal copied a private snapshot into an isolated local PostgreSQL 16 database and verified 82 tables. Ten synthetic reviewers exercised concurrent native login, draft saves, submissions, separate exports and conflicting-tab protection. PostgreSQL restart persistence and restoration of a private database dump into another database also passed. The two scripts and reviewed technical evidence are included; private snapshots, passwords, account/review databases and dumps remain local.
+
+The active local review service continues to use its original SQLite database. Always-on hosting, production HTTPS, real clinician accounts and remote multi-browser validation remain pending. Clinical references and essential requirements remain **awaiting confirmation**. See the [rehearsal instructions and results](../docs/LABEL_STUDIO_POSTGRES_REHEARSAL_20261129.md).
